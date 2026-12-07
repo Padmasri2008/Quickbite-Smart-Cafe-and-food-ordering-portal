@@ -1,0 +1,174 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickBite | Smart Cafe</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header>
+        <nav class="navbar">
+            <h2 class="logo">QuickBite<span>.</span></h2>
+
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#menu">Menu</a></li>
+                <li><a href="#combos">Combos</a></li>
+                <li><a href="#order">Order Now</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+
+        <!-- Cafe Banner -->
+        <section class="hero" id="home">
+            <div class="hero-content">
+                <p class="welcome">FRESH FOOD, HAPPY MOOD</p>
+                <h1>Good Food.<br>Good Moments.</h1>
+                <p>Freshly prepared favourites, delivered with love.</p>
+                <a href="#menu" class="main-btn">Explore Menu</a>
+            </div>
+
+            <img
+                src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=800"
+                alt="Freshly prepared coffee served in a cafe">
+        </section>
+
+        <!-- Menu -->
+        <section class="section" id="menu">
+            <h2>Our Menu</h2>
+            <p class="section-description">
+                Find something delicious for your next break!
+            </p>
+
+            <div class="filter-buttons">
+                <button class="filter-btn active" data-category="All">All</button>
+                <button class="filter-btn" data-category="Coffee">Coffee</button>
+                <button class="filter-btn" data-category="Snacks">Snacks</button>
+                <button class="filter-btn" data-category="Meals">Meals</button>
+            </div>
+
+            <p id="loading">Loading menu...</p>
+            <p id="menu-error" class="error"></p>
+
+            <div class="menu-container" id="menu-container">
+                <!-- Menu cards are added using JavaScript -->
+            </div>
+        </section>
+
+        <!-- Combos -->
+        <section class="section combo-section" id="combos">
+            <h2>Special Combos</h2>
+            <p class="section-description">
+                Enjoy more of your favourites with our combo offers.
+            </p>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Combo</th>
+                            <th>Items Included</th>
+                            <th>Price</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td>Morning Combo</td>
+                            <td>Cappuccino + Peri-Peri Fries</td>
+                            <td>₹250</td>
+                        </tr>
+
+                        <tr>
+                            <td>Snack Combo</td>
+                            <td>Cold Brew + Cheese Nachos</td>
+                            <td>₹270</td>
+                        </tr>
+
+                        <tr>
+                            <td>Meal Combo</td>
+                            <td>Paneer Wrap + Cappuccino</td>
+                            <td>₹350</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Order Form -->
+        <section class="section order-section" id="order">
+            <h2>Place Your Order</h2>
+            <p class="section-description">
+                Fill in your details and get your order ready for pickup.
+            </p>
+
+            <form id="order-form">
+
+                <div class="form-group">
+                    <label for="customer-name">Customer Name</label>
+                    <input type="text" id="customer-name"
+                        placeholder="Enter your name">
+                    <small id="name-error" class="error"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="food-item">Select Item</label>
+                    <select id="food-item">
+                        <option value="">Choose an item</option>
+                    </select>
+                    <small id="item-error" class="error"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="quantity">Quantity</label>
+                    <input type="number" id="quantity" min="1" value="1">
+                    <small id="quantity-error" class="error"></small>
+                </div>
+
+                <div class="bill-box">
+                    <h3>Quick Bill Estimator</h3>
+                    <p>Estimated Total:</p>
+                    <h2 id="total-price">₹0</h2>
+                </div>
+
+                <button type="submit" class="main-btn submit-btn">
+                    Place Order
+                </button>
+
+                <p id="order-message"></p>
+            </form>
+        </section>
+
+        <!-- Recent Orders -->
+        <section class="section recent-section">
+            <div class="orders-heading">
+                <h2>Recent Orders</h2>
+                <button id="clear-orders" class="clear-btn">
+                    Clear Orders
+                </button>
+            </div>
+
+            <div id="orders-list">
+                <p>No orders placed yet.</p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <h3>QuickBite.</h3>
+        <p>Fresh food, fresh mood. Thank you for visiting!</p>
+        <p>© 2026 QuickBite Cafe. All rights reserved.</p>
+    </footer>
+
+</body>
+</html>
