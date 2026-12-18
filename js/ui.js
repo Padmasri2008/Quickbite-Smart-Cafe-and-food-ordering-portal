@@ -2,10 +2,6 @@
 import { formatPrice } from "./utils.js";
 
 // Display menu cards
-
-import { formatPrice } from "./utils.js";
-
-// Display menu cards
 export function displayMenu(items, menuContainer) {
     menuContainer.innerHTML = "";
 
@@ -24,9 +20,14 @@ export function displayMenu(items, menuContainer) {
                 <h3>${name}</h3>
                 <p class="category">${category}</p>
                 <p class="price">${formatPrice(price)}</p>
+
                 <button class="choose-btn" data-id="${id}">
                     Order Now
                 </button>
+
+                <a href="details.html?id=${id}" class="main-btn">
+                    View Details
+                </a>
             </article>
         `
     );
@@ -34,18 +35,13 @@ export function displayMenu(items, menuContainer) {
     menuContainer.innerHTML = cards.join("");
 }
 
-
-
 // Add menu items to order dropdown
 export function fillFoodOptions(menuItems, foodSelect) {
-
     foodSelect.innerHTML =
         '<option value="">Choose an item</option>';
 
     menuItems.forEach(item => {
-
         if (item.available === true) {
-
             const option = document.createElement("option");
 
             option.value = item.id;
@@ -57,10 +53,8 @@ export function fillFoodOptions(menuItems, foodSelect) {
     });
 }
 
-
 // Display saved orders
 export function displayOrders(ordersList) {
-
     const savedOrders = JSON.parse(
         localStorage.getItem("quickbiteOrders") || "[]"
     );
@@ -73,7 +67,6 @@ export function displayOrders(ordersList) {
     }
 
     savedOrders.forEach(order => {
-
         const orderCard = document.createElement("article");
         orderCard.className = "order-card";
 
@@ -81,7 +74,6 @@ export function displayOrders(ordersList) {
         heading.textContent = order.name;
 
         const details = document.createElement("p");
-
         details.textContent =
             `${order.item} × ${order.quantity} | Total: ${formatPrice(order.total)}`;
 
@@ -89,7 +81,6 @@ export function displayOrders(ordersList) {
         date.textContent = order.date;
 
         orderCard.append(heading, details, date);
-
         ordersList.appendChild(orderCard);
     });
 }

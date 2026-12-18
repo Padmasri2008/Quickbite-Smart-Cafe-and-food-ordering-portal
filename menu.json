@@ -5,41 +5,47 @@
         "name": "Cold Brew Espresso",
         "category": "Coffee",
         "price": 140,
-        "available": true
+        "available": true,
+        "image": "https://images.unsplash.com/photo-1517701604599-bb29b565090c?w=600"
     },
     {
         "id": 2,
         "name": "Caramel Cappuccino",
         "category": "Coffee",
         "price": 180,
-        "available": true
+        "available": true,
+        "image": "https://images.unsplash.com/photo-1570968915860-54d5c301fa9f?w=600"
     },
     {
         "id": 3,
         "name": "Crispy Cheese Nachos",
         "category": "Snacks",
         "price": 160,
-        "available": true
+        "available": true,
+        "image": "https://images.unsplash.com/photo-1513456852971-30c0b8199d4d?w=600"
     },
     {
         "id": 4,
         "name": "Peri-Peri Fries",
         "category": "Snacks",
         "price": 120,
-        "available": true
+        "available": true,
+        "image": "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=600"
     },
     {
         "id": 5,
         "name": "Grilled Paneer Wrap",
         "category": "Meals",
         "price": 220,
-        "available": true
+        "available": true,
+        "image": "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=600"
     },
     {
         "id": 6,
         "name": "Smoky Chicken Bowl",
         "category": "Meals",
         "price": 260,
-        "available": true
+        "available": true,
+        "image": "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600"
     }
 ]
