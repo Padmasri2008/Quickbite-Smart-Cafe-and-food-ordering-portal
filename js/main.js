@@ -25,6 +25,15 @@ const totalPrice = document.getElementById("total-price");
 const orderForm = document.getElementById("order-form");
 const ordersList = document.getElementById("orders-list");
 const clearButton = document.getElementById("clear-orders");
+// Modal and toast elements
+const confirmModal = document.getElementById("confirm-modal");
+const closeModalButton = document.getElementById("close-modal");
+const cancelOrderButton = document.getElementById("cancel-order");
+const confirmOrderButton = document.getElementById("confirm-order");
+const toast = document.getElementById("toast");
+
+let pendingOrder = null;
+let toastTimer;
 
 let menuItems = [];
 let activeCategory = "All";
@@ -111,21 +120,20 @@ sortSelect.addEventListener("change", () => {
 
 // Select food from menu card
 menuContainer.addEventListener("click", event => {
-
     const button = event.target.closest(".choose-btn");
 
     if (!button) return;
 
-    const selectedId = button.dataset.id;
+    const selectedId = Number(button.dataset.id);
 
     foodSelect.value = selectedId;
-
     updateBill();
+
+    showToast();
 
     document.getElementById("order").scrollIntoView({
         behavior: "smooth"
     });
-
 });
 
 
@@ -162,7 +170,15 @@ function showError(id, message) {
     document.getElementById(id).textContent = message;
 
 }
+function showToast() {
+    toast.classList.add("show");
 
+    clearTimeout(toastTimer);
+
+    toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+    }, 3000);
+}
 
 // Place order
 orderForm.addEventListener("submit", event => {
@@ -227,7 +243,15 @@ orderForm.addEventListener("submit", event => {
 
 
     if (!isValid) return;
+    pendingOrder = {
+    name: customerName,
+    item: selectedItem.name,
+    quantity: quantity,
+    total: calcTotal(selectedItem.price, quantity),
+    date: new Date().toLocaleString()
+};
 
+confirmModal.hidden = false;
 
     // Calculate order total
     const total = calcTotal(selectedItem.price, quantity);
@@ -318,7 +342,53 @@ if (themeToggle) {
 
 }
 
+function closeModal() {
+    confirmModal.hidden = true;
+}
 
+closeModalButton.addEventListener("click", closeModal);
+cancelOrderButton.addEventListener("click", closeModal);
+
+// Close when clicking outside the modal content
+confirmModal.addEventListener("click", event => {
+    if (event.target === confirmModal) {
+        closeModal();
+    }
+});
+
+// Close using Escape key
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !confirmModal.hidden) {
+        closeModal();
+    }
+});
+
+// Confirm and save order
+confirmOrderButton.addEventListener("click", () => {
+    if (!pendingOrder) return;
+
+    const savedOrders = JSON.parse(
+        localStorage.getItem("quickbiteOrders") || "[]"
+    );
+
+    savedOrders.unshift(pendingOrder);
+
+    localStorage.setItem(
+        "quickbiteOrders",
+        JSON.stringify(savedOrders)
+    );
+
+    document.getElementById("order-message").textContent =
+        "Your order has been placed successfully!";
+
+    orderForm.reset();
+    totalPrice.textContent = formatPrice(0);
+
+    displayOrders(ordersList);
+
+    pendingOrder = null;
+    closeModal();
+});
 // Load saved orders when page opens
 displayOrders(ordersList);
 
