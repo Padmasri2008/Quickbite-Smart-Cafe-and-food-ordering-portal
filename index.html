@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>QuickBite | Smart Cafe</title>
-    <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css">
 <script type="module" src="js/main.js"></script>
 </head>
 
@@ -55,6 +55,22 @@
                 <button class="filter-btn" data-category="Snacks">Snacks</button>
                 <button class="filter-btn" data-category="Meals">Meals</button>
             </div>
+            <!-- Search and Sort -->
+<div class="menu-controls">
+
+    <input
+        type="text"
+        id="search-input"
+        placeholder="Search food items..."
+    >
+
+    <select id="sort-select">
+        <option value="">Sort by Price</option>
+        <option value="low-high">Price: Low to High</option>
+        <option value="high-low">Price: High to Low</option>
+    </select>
+
+</div>
 
             <p id="loading">Loading menu...</p>
             <p id="menu-error" class="error"></p>

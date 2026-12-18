@@ -2,12 +2,15 @@
 import { formatPrice } from "./utils.js";
 
 // Display menu cards
-export function displayMenu(items, menuContainer) {
 
+import { formatPrice } from "./utils.js";
+
+// Display menu cards
+export function displayMenu(items, menuContainer) {
     menuContainer.innerHTML = "";
 
-    const availableItems = items.filter(item =>
-        item.available === true
+    const availableItems = items.filter(
+        ({ available }) => available === true
     );
 
     if (availableItems.length === 0) {
@@ -15,23 +18,22 @@ export function displayMenu(items, menuContainer) {
         return;
     }
 
-    availableItems.forEach(item => {
+    const cards = availableItems.map(
+        ({ id, name, category, price }) => `
+            <article class="menu-card">
+                <h3>${name}</h3>
+                <p class="category">${category}</p>
+                <p class="price">${formatPrice(price)}</p>
+                <button class="choose-btn" data-id="${id}">
+                    Order Now
+                </button>
+            </article>
+        `
+    );
 
-        const card = document.createElement("article");
-        card.className = "menu-card";
-
-        card.innerHTML = `
-            <h3>${item.name}</h3>
-            <p class="category">${item.category}</p>
-            <p class="price">${formatPrice(item.price)}</p>
-            <button class="choose-btn" data-id="${item.id}">
-                Order Now
-            </button>
-        `;
-
-        menuContainer.appendChild(card);
-    });
+    menuContainer.innerHTML = cards.join("");
 }
+
 
 
 // Add menu items to order dropdown
