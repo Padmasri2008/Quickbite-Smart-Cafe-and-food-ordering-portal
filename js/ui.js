@@ -22,8 +22,8 @@ export function displayMenu(items, menuContainer) {
                 <p class="price">${formatPrice(price)}</p>
 
                 <button class="choose-btn" data-id="${id}">
-                    Order Now
-                </button>
+    Add to Cart
+</button>
 
                 <a href="details.html?id=${id}" class="main-btn">
                     View Details
