@@ -16,6 +16,8 @@ const loading = document.getElementById("loading");
 const menuError = document.getElementById("menu-error");
 
 const filterButtons = document.querySelectorAll(".filter-btn");
+const searchInput = document.getElementById("search-input");
+const sortSelect = document.getElementById("sort-select");
 const foodSelect = document.getElementById("food-item");
 const quantityInput = document.getElementById("quantity");
 const totalPrice = document.getElementById("total-price");
@@ -25,65 +27,87 @@ const ordersList = document.getElementById("orders-list");
 const clearButton = document.getElementById("clear-orders");
 
 let menuItems = [];
-
+let activeCategory = "All";
+let searchText = "";
+let sortOrder = "";
+let searchTimer;
 
 // Load menu data
 async function startMenu() {
-
     loading.style.display = "block";
     menuError.textContent = "";
 
     try {
-
         menuItems = await loadMenu();
 
-        displayMenu(menuItems, menuContainer);
+        updateMenu();
+
         fillFoodOptions(menuItems, foodSelect);
 
     } catch (error) {
-
         console.error("Menu loading error:", error);
-
         menuError.textContent =
             "Unable to load menu. Please check menu.json.";
-
     } finally {
-
         loading.style.display = "none";
-
     }
+}
+function updateMenu() {
+    let filteredItems = menuItems.filter(item => {
+        const matchesCategory =
+            activeCategory === "All" ||
+            item.category === activeCategory;
+
+        const matchesSearch =
+            item.name.toLowerCase().includes(searchText.toLowerCase());
+
+        return matchesCategory && matchesSearch;
+    });
+
+    if (sortOrder === "low-high") {
+        filteredItems = [...filteredItems].sort(
+            (a, b) => a.price - b.price
+        );
+    }
+
+    if (sortOrder === "high-low") {
+        filteredItems = [...filteredItems].sort(
+            (a, b) => b.price - a.price
+        );
+    }
+
+    displayMenu(filteredItems, menuContainer);
 }
 
 
 // Category filtering
 filterButtons.forEach(button => {
-
     button.addEventListener("click", () => {
-
-        const category = button.dataset.category;
+        activeCategory = button.dataset.category;
 
         filterButtons.forEach(btn => {
             btn.classList.remove("active");
         });
 
         button.classList.add("active");
-
-        if (category === "All") {
-
-            displayMenu(menuItems, menuContainer);
-
-        } else {
-
-            const filteredItems = menuItems.filter(item =>
-                item.category === category
-            );
-
-            displayMenu(filteredItems, menuContainer);
-        }
+        updateMenu();
     });
+});
+// Live search with 300ms debounce
+searchInput.addEventListener("input", () => {
+    clearTimeout(searchTimer);
 
+    searchTimer = setTimeout(() => {
+        searchText = searchInput.value.trim();
+        updateMenu();
+    }, 300);
 });
 
+// Price sorting
+sortSelect.addEventListener("change", () => {
+    sortOrder = sortSelect.value;
+    updateMenu();
+});
 
 // Select food from menu card
 menuContainer.addEventListener("click", event => {
