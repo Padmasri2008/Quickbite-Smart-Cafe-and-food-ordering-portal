@@ -499,11 +499,32 @@ async function initializeApp() {
 
     if (!session) return;
 
+    // Check the logged-in user's role
+    const { data: roleData, error } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", session.user.id)
+        .maybeSingle();
+
+    if (error) {
+        console.error("Role checking error:", error);
+        return;
+    }
+
+    // Redirect admin users to Admin Dashboard
+    if (roleData && roleData.role === "admin") {
+        window.location.href = "admin.html";
+        return;
+    }
+
+    // Continue normally for customers
     watchAuthChanges();
 
     displayOrders(ordersList);
     startMenu();
 }
+
+initializeApp();
 
 initializeApp();
 const logoutButton = document.getElementById("logout-button");
