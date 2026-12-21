@@ -43,7 +43,7 @@ export function fillFoodOptions(menuItems, foodSelect) {
         '<option value="">Choose an item</option>';
 
     menuItems.forEach(item => {
-        if (item.available === true) {
+        if (item.is_available === true && item.is_archived === false) {
             const option = document.createElement("option");
 
             option.value = item.id;

@@ -81,7 +81,20 @@
                 <!-- Menu cards are added using JavaScript -->
             </div>
         </section>
+        <!-- Shopping Cart -->
+<section class="section" id="cart">
+    <h2>Your Shopping Cart</h2>
 
+    <div id="cart-items">
+        <p>Your cart is empty.</p>
+    </div>
+
+    <div class="bill-box">
+        <h3>Cart Summary</h3>
+        <p>Total Amount:</p>
+        <h2 id="cart-total">₹0</h2>
+    </div>
+</section>
         <!-- Combos -->
         <section class="section combo-section" id="combos">
             <h2>Special Combos</h2>
@@ -123,48 +136,32 @@
         </section>
 
         <!-- Order Form -->
-        <section class="section order-section" id="order">
-            <h2>Place Your Order</h2>
-            <p class="section-description">
-                Fill in your details and get your order ready for pickup.
-            </p>
+<section class="section order-section" id="order">
+    <h2>Checkout</h2>
+    <p class="section-description">
+        Enter your name to place your order.
+    </p>
 
-            <form id="order-form">
+    <form id="order-form">
 
-                <div class="form-group">
-                    <label for="customer-name">Customer Name</label>
-                    <input type="text" id="customer-name"
-                        placeholder="Enter your name">
-                    <small id="name-error" class="error"></small>
-                </div>
+        <div class="form-group">
+            <label for="customer-name">Customer Name</label>
+            <input
+                type="text"
+                id="customer-name"
+                placeholder="Enter your name"
+            >
+            <small id="name-error" class="error"></small>
+        </div>
 
-                <div class="form-group">
-                    <label for="food-item">Select Item</label>
-                    <select id="food-item">
-                        <option value="">Choose an item</option>
-                    </select>
-                    <small id="item-error" class="error"></small>
-                </div>
+        <button type="submit" class="main-btn submit-btn">
+            Place Order
+        </button>
 
-                <div class="form-group">
-                    <label for="quantity">Quantity</label>
-                    <input type="number" id="quantity" min="1" value="1">
-                    <small id="quantity-error" class="error"></small>
-                </div>
+        <p id="order-message" role="status"></p>
 
-                <div class="bill-box">
-                    <h3>Quick Bill Estimator</h3>
-                    <p>Estimated Total:</p>
-                    <h2 id="total-price">₹0</h2>
-                </div>
-
-                <button type="submit" class="main-btn submit-btn">
-                    Place Order
-                </button>
-
-                <p id="order-message"></p>
-            </form>
-        </section>
+    </form>
+</section>
 
         <!-- Recent Orders -->
         <section class="section recent-section">
