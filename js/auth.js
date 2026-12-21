@@ -88,3 +88,25 @@ export function watchAuthChanges() {
         }
     });
 }
+// Check whether the logged-in user is an admin
+export async function requireAdmin() {
+
+    // First check login
+    const session = await requireAuth();
+
+    if (!session) return false;
+
+    // Check user's role in Supabase
+    const { data, error } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", session.user.id)
+        .maybeSingle();
+
+    if (error || !data || data.role !== "admin") {
+        window.location.href = "index.html";
+        return false;
+    }
+
+    return true;
+}
