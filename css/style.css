@@ -493,3 +493,63 @@ footer h3 {
 .toast.show {
     display: block;
 }
+/* Receipt page */
+.receipt-container {
+    max-width: 650px;
+    margin: 30px auto;
+    padding: 30px;
+    background: var(--card-bg);
+    border-radius: 12px;
+}
+
+.receipt-container h1 {
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+#receipt-details {
+    margin: 25px 0;
+    line-height: 1.8;
+}
+
+@media print {
+    .no-print {
+        display: none !important;
+    }
+
+    body {
+        background: white;
+        color: black;
+    }
+
+    .receipt-container {
+        box-shadow: none;
+        border: 1px solid #ccc;
+        margin: 0;
+        max-width: 100%;
+    }
+}
+/* 404 Error Page */
+.error-page {
+    min-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 15px;
+}
+
+.error-page h1 {
+    font-size: 100px;
+    color: var(--primary-color);
+    margin: 0;
+}
+
+.error-page h2 {
+    margin: 0;
+}
+
+.error-page p {
+    max-width: 450px;
+}

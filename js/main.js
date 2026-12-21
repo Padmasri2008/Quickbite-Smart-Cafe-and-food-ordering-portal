@@ -407,8 +407,9 @@ confirmOrderButton.addEventListener("click", async () => {
         return;
     }
 
-    // Prevent multiple clicks
-    confirmOrderButton.disabled = true;
+    // Prevent multiple clicks and show saving status
+confirmOrderButton.disabled = true;
+confirmOrderButton.textContent = "Saving...";
 
     try {
         // Get logged-in customer
@@ -481,15 +482,17 @@ confirmOrderButton.addEventListener("click", async () => {
         pendingOrder = null;
         confirmModal.hidden = true;
         showToast();
-
+        window.location.href = `receipt.html?id=${orderData.id}`;
     } catch (error) {
         console.error("Order placement error:", error);
 
         orderMessage.textContent =
             "Unable to place your order. Please try again.";
-    } finally {
-        confirmOrderButton.disabled = false;
-    }
+    } 
+    finally {
+    confirmOrderButton.disabled = false;
+    confirmOrderButton.textContent = "Confirm Order";
+}
 });
 async function initializeApp() {
     const session = await requireAuth();

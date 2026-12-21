@@ -162,39 +162,40 @@ async function initializeAdmin() {
     await loadAdminItems();
 }
 // Export menu items as CSV
+// Export orders as CSV
 document.getElementById("export-csv")
     .addEventListener("click", async () => {
 
         const { data, error } = await supabase
-            .from("items")
-            .select("id, name, price, is_available, is_archived")
+            .from("orders")
+            .select("id, user_id, total, status, created_at")
             .order("id", { ascending: true });
 
         if (error) {
-            adminMessage.textContent = "CSV export failed.";
+            adminMessage.textContent = "Orders CSV export failed.";
             console.error(error);
             return;
         }
 
         const headers = [
-            "ID",
-            "Name",
-            "Price",
-            "Available",
-            "Archived"
+            "Order ID",
+            "Customer ID",
+            "Total",
+            "Status",
+            "Order Date"
         ];
 
-        const rows = data.map(item => [
-            item.id,
-            item.name,
-            item.price,
-            item.is_available,
-            item.is_archived
+        const rows = data.map(order => [
+            order.id,
+            order.user_id,
+            order.total,
+            order.status,
+            order.created_at
         ]);
 
         const csv = [headers, ...rows]
             .map(row => row.map(value =>
-                `"${String(value).replace(/"/g, '""')}"`
+                `"${String(value ?? "").replace(/"/g, '""')}"`
             ).join(","))
             .join("\n");
 
@@ -206,12 +207,13 @@ document.getElementById("export-csv")
         const link = document.createElement("a");
 
         link.href = url;
-        link.download = "quickbite-menu.csv";
+        link.download = "orders-report.csv";
         link.click();
 
         URL.revokeObjectURL(url);
 
-        adminMessage.textContent = "CSV downloaded successfully.";
+        adminMessage.textContent =
+            "Orders report downloaded successfully.";
     });
 
 initializeAdmin();
