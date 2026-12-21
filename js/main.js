@@ -19,9 +19,7 @@ const menuError = document.getElementById("menu-error");
 const filterButtons = document.querySelectorAll(".filter-btn");
 const searchInput = document.getElementById("search-input");
 const sortSelect = document.getElementById("sort-select");
-const foodSelect = document.getElementById("food-item");
-const quantityInput = document.getElementById("quantity");
-const totalPrice = document.getElementById("total-price");
+
 
 const orderForm = document.getElementById("order-form");
 const ordersList = document.getElementById("orders-list");
@@ -32,7 +30,14 @@ const closeModalButton = document.getElementById("close-modal");
 const cancelOrderButton = document.getElementById("cancel-order");
 const confirmOrderButton = document.getElementById("confirm-order");
 const toast = document.getElementById("toast");
+// Cart elements
+const cartItemsContainer = document.getElementById("cart-items");
+const cartTotal = document.getElementById("cart-total");
 
+// Load previously saved cart
+let cart = JSON.parse(
+    localStorage.getItem("quickbiteCart") || "[]"
+);
 let pendingOrder = null;
 let toastTimer;
 
@@ -41,7 +46,66 @@ let activeCategory = "All";
 let searchText = "";
 let sortOrder = "";
 let searchTimer;
+// Display cart items
+function renderCart() {
+    cartItemsContainer.replaceChildren();
 
+    if (cart.length === 0) {
+        const message = document.createElement("p");
+        message.textContent = "Your cart is empty.";
+        cartItemsContainer.appendChild(message);
+
+        cartTotal.textContent = formatPrice(0);
+        return;
+    }
+
+    cart.forEach(item => {
+        const cartRow = document.createElement("div");
+        cartRow.className = "cart-item";
+
+        const itemName = document.createElement("p");
+        itemName.textContent = item.name;
+
+        const quantityText = document.createElement("p");
+        quantityText.textContent = `Quantity: ${item.quantity}`;
+
+        const itemTotal = document.createElement("p");
+        itemTotal.textContent =
+            formatPrice(item.price * item.quantity);
+
+        const decreaseButton = document.createElement("button");
+        decreaseButton.textContent = "−";
+        decreaseButton.dataset.action = "decrease";
+        decreaseButton.dataset.id = item.id;
+
+        const increaseButton = document.createElement("button");
+        increaseButton.textContent = "+";
+        increaseButton.dataset.action = "increase";
+        increaseButton.dataset.id = item.id;
+
+        const removeButton = document.createElement("button");
+        removeButton.textContent = "Remove";
+        removeButton.dataset.action = "remove";
+        removeButton.dataset.id = item.id;
+
+        cartRow.append(
+            itemName,
+            quantityText,
+            itemTotal,
+            decreaseButton,
+            increaseButton,
+            removeButton
+        );
+
+        cartItemsContainer.appendChild(cartRow);
+    });
+
+    const total = cart.reduce((sum, item) => {
+        return sum + item.price * item.quantity;
+    }, 0);
+
+    cartTotal.textContent = formatPrice(total);
+}
 // Load menu data
 async function startMenu() {
     loading.style.display = "block";
@@ -52,7 +116,7 @@ async function startMenu() {
 
         updateMenu();
 
-        fillFoodOptions(menuItems, foodSelect);
+        
 
     } catch (error) {
         console.error("Menu loading error:", error);
@@ -120,6 +184,7 @@ sortSelect.addEventListener("change", () => {
 });
 
 // Select food from menu card
+// Add food items to cart
 menuContainer.addEventListener("click", event => {
     const button = event.target.closest(".choose-btn");
 
@@ -127,42 +192,68 @@ menuContainer.addEventListener("click", event => {
 
     const selectedId = Number(button.dataset.id);
 
-    foodSelect.value = selectedId;
-    updateBill();
-
-    showToast();
-
-    document.getElementById("order").scrollIntoView({
-        behavior: "smooth"
-    });
-});
-
-
-// Update bill estimator
-function updateBill() {
-
-    const selectedId = Number(foodSelect.value);
-    const quantity = Number(quantityInput.value);
-
     const selectedItem = menuItems.find(item =>
         item.id === selectedId
     );
 
-    if (!selectedItem || quantity < 1) {
+    if (!selectedItem) return;
 
-        totalPrice.textContent = formatPrice(0);
-        return;
+    const existingItem = cart.find(item =>
+        item.id === selectedId
+    );
 
+    if (existingItem) {
+        existingItem.quantity += 1;
+    } else {
+        cart.push({
+            id: selectedItem.id,
+            name: selectedItem.name,
+            price: Number(selectedItem.price),
+            quantity: 1
+        });
     }
 
-    const total = calcTotal(selectedItem.price, quantity);
+    localStorage.setItem("quickbiteCart", JSON.stringify(cart));
 
-    totalPrice.textContent = formatPrice(total);
-}
+    renderCart();
+    showToast();
+});
+// Handle cart quantity and remove buttons
+cartItemsContainer.addEventListener("click", event => {
+    const button = event.target.closest("button");
+
+    if (!button) return;
+
+    const itemId = Number(button.dataset.id);
+    const action = button.dataset.action;
+
+    const cartItem = cart.find(item => item.id === itemId);
+
+    if (!cartItem) return;
+
+    if (action === "increase") {
+        cartItem.quantity += 1;
+    } else if (action === "decrease") {
+        cartItem.quantity -= 1;
+
+        if (cartItem.quantity <= 0) {
+            cart = cart.filter(item => item.id !== itemId);
+        }
+    } else if (action === "remove") {
+        cart = cart.filter(item => item.id !== itemId);
+    }
+
+    localStorage.setItem("quickbiteCart", JSON.stringify(cart));
+
+    renderCart();
+});
+
+// Update bill estimator
 
 
-foodSelect.addEventListener("change", updateBill);
-quantityInput.addEventListener("input", updateBill);
+
+
+
 
 
 // Display validation errors
@@ -183,117 +274,54 @@ function showToast() {
 
 // Place order
 orderForm.addEventListener("submit", event => {
-
     event.preventDefault();
 
     const customerName = document
         .getElementById("customer-name")
         .value.trim();
 
-    const selectedId = Number(foodSelect.value);
-    const quantity = Number(quantityInput.value);
+    const orderMessage = document.getElementById("order-message");
 
-    // Clear old errors
+    // Clear previous errors
     showError("name-error", "");
-    showError("item-error", "");
-    showError("quantity-error", "");
-
-    document.getElementById("order-message").textContent = "";
-
-    let isValid = true;
-
+    orderMessage.textContent = "";
 
     // Validate customer name
     if (customerName.length < 3) {
-
         showError(
             "name-error",
             "Name must contain at least 3 characters."
         );
-
-        isValid = false;
+        return;
     }
 
-
-    // Validate selected item
-    const selectedItem = menuItems.find(item =>
-        item.id === selectedId && item.available === true
-    );
-
-    if (!selectedItem) {
-
-        showError(
-            "item-error",
-            "Please select a valid item."
-        );
-
-        isValid = false;
+    // Check whether cart is empty
+    if (cart.length === 0) {
+        orderMessage.textContent =
+            "Please add items to your cart first.";
+        return;
     }
 
+    // Calculate total using reduce()
+    const total = cart.reduce((sum, item) => {
+        return sum + Number(item.price) * item.quantity;
+    }, 0);
 
-    // Validate quantity
-    if (!Number.isInteger(quantity) || quantity < 1) {
-
-        showError(
-            "quantity-error",
-            "Quantity must be at least 1."
-        );
-
-        isValid = false;
-    }
-
-
-    if (!isValid) return;
+    // Store order temporarily for confirmation
     pendingOrder = {
-    name: customerName,
-    item: selectedItem.name,
-    quantity: quantity,
-    total: calcTotal(selectedItem.price, quantity),
-    date: new Date().toLocaleString()
-};
-
-confirmModal.hidden = false;
-
-    // Calculate order total
-    const total = calcTotal(selectedItem.price, quantity);
-
-    const newOrder = {
         name: customerName,
-        item: selectedItem.name,
-        quantity: quantity,
+        items: cart.map(item => ({
+            item_id: item.id,
+            name: item.name,
+            price: Number(item.price),
+            quantity: item.quantity
+        })),
         total: total,
         date: new Date().toLocaleString()
     };
 
-
-    // Save order in LocalStorage
-    const savedOrders = JSON.parse(
-        localStorage.getItem("quickbiteOrders") || "[]"
-    );
-
-    savedOrders.unshift(newOrder);
-
-    localStorage.setItem(
-        "quickbiteOrders",
-        JSON.stringify(savedOrders)
-    );
-
-
-    document.getElementById("order-message").textContent =
-        "Your order has been placed successfully!";
-
-    document.getElementById("order-message").style.color = "green";
-
-
-    // Reset form
-    orderForm.reset();
-
-    totalPrice.textContent = formatPrice(0);
-
-
-    // Update recent orders
-    displayOrders(ordersList);
-
+    // Show confirmation modal
+    confirmModal.hidden = false;
 });
 
 
@@ -365,30 +393,103 @@ document.addEventListener("keydown", event => {
 });
 
 // Confirm and save order
-confirmOrderButton.addEventListener("click", () => {
+// Save confirmed order to Supabase
+confirmOrderButton.addEventListener("click", async () => {
+
     if (!pendingOrder) return;
 
-    const savedOrders = JSON.parse(
-        localStorage.getItem("quickbiteOrders") || "[]"
-    );
+    const orderMessage = document.getElementById("order-message");
 
-    savedOrders.unshift(pendingOrder);
+    // Check internet connection
+    if (!navigator.onLine) {
+        orderMessage.textContent =
+            "You are offline. Please check your internet connection.";
+        return;
+    }
 
-    localStorage.setItem(
-        "quickbiteOrders",
-        JSON.stringify(savedOrders)
-    );
+    // Prevent multiple clicks
+    confirmOrderButton.disabled = true;
 
-    document.getElementById("order-message").textContent =
-        "Your order has been placed successfully!";
+    try {
+        // Get logged-in customer
+        const { data: userData, error: userError } =
+            await supabase.auth.getUser();
 
-    orderForm.reset();
-    totalPrice.textContent = formatPrice(0);
+        if (userError) throw userError;
 
-    displayOrders(ordersList);
+        // Save main order
+        const { data: orderData, error: orderError } =
+            await supabase
+                .from("orders")
+                .insert({
+                    user_id: userData.user.id,
+                    total: pendingOrder.total
+                })
+                .select("id")
+                .single();
 
-    pendingOrder = null;
-    closeModal();
+        if (orderError) throw orderError;
+
+        // Prepare all cart items
+        const orderItems = pendingOrder.items.map(item => ({
+            order_id: orderData.id,
+            item_id: item.item_id,
+            quantity: item.quantity,
+            unit_price: item.price
+        }));
+
+        // Save order items
+        const { error: itemsError } = await supabase
+            .from("order_items")
+            .insert(orderItems);
+
+        if (itemsError) throw itemsError;
+
+        // Save a local summary for the Recent Orders display
+        const savedOrders = JSON.parse(
+            localStorage.getItem("quickbiteOrders") || "[]"
+        );
+
+        savedOrders.unshift({
+            name: pendingOrder.name,
+            item: pendingOrder.items.map(item =>
+                `${item.name} × ${item.quantity}`
+            ).join(", "),
+            quantity: pendingOrder.items.reduce(
+                (sum, item) => sum + item.quantity, 0
+            ),
+            total: pendingOrder.total,
+            date: pendingOrder.date
+        });
+
+        localStorage.setItem(
+            "quickbiteOrders",
+            JSON.stringify(savedOrders)
+        );
+
+        // Clear cart only after both Supabase saves succeed
+        cart = [];
+        localStorage.removeItem("quickbiteCart");
+
+        renderCart();
+        displayOrders(ordersList);
+        orderForm.reset();
+
+        orderMessage.textContent =
+            "Your order has been placed successfully!";
+
+        pendingOrder = null;
+        confirmModal.hidden = true;
+        showToast();
+
+    } catch (error) {
+        console.error("Order placement error:", error);
+
+        orderMessage.textContent =
+            "Unable to place your order. Please try again.";
+    } finally {
+        confirmOrderButton.disabled = false;
+    }
 });
 async function initializeApp() {
     const session = await requireAuth();
