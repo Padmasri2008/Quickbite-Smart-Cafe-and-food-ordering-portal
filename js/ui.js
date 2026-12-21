@@ -3,36 +3,38 @@ import { formatPrice } from "./utils.js";
 
 // Display menu cards
 export function displayMenu(items, menuContainer) {
-    menuContainer.innerHTML = "";
+    menuContainer.replaceChildren();
 
-    const availableItems = items.filter(
-        ({ available }) => available === true
-    );
-
-    if (availableItems.length === 0) {
-        menuContainer.innerHTML = "<p>No items available.</p>";
+    if (items.length === 0) {
+        const message = document.createElement("p");
+        message.textContent = "No items available.";
+        menuContainer.appendChild(message);
         return;
     }
 
-    const cards = availableItems.map(
-        ({ id, name, category, price }) => `
-            <article class="menu-card">
-                <h3>${name}</h3>
-                <p class="category">${category}</p>
-                <p class="price">${formatPrice(price)}</p>
+    items.forEach(({ id, name, price }) => {
+        const card = document.createElement("article");
+        card.className = "menu-card";
 
-                <button class="choose-btn" data-id="${id}">
-    Add to Cart
-</button>
+        const heading = document.createElement("h3");
+        heading.textContent = name;
 
-                <a href="details.html?id=${id}" class="main-btn">
-                    View Details
-                </a>
-            </article>
-        `
-    );
+        const priceText = document.createElement("p");
+        priceText.textContent = `₹${price}`;
 
-    menuContainer.innerHTML = cards.join("");
+        const button = document.createElement("button");
+        button.className = "choose-btn";
+        button.dataset.id = id;
+        button.textContent = "Add to Cart";
+
+        const detailsLink = document.createElement("a");
+        detailsLink.href = `details.html?id=${id}`;
+        detailsLink.className = "main-btn";
+        detailsLink.textContent = "View Details";
+
+        card.append(heading, priceText, button, detailsLink);
+        menuContainer.appendChild(card);
+    });
 }
 
 // Add menu items to order dropdown

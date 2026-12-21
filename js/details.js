@@ -1,4 +1,4 @@
-
+import { requireAuth, watchAuthChanges } from "./auth.js";
 import { loadMenu } from "./api.js";
 
 const detailsContainer = document.getElementById("food-details");
@@ -43,4 +43,14 @@ async function showFoodDetails() {
     }
 }
 
-showFoodDetails();
+async function initializeDetailsPage() {
+    const session = await requireAuth();
+
+    if (!session) return;
+
+    watchAuthChanges();
+
+    showFoodDetails();
+}
+
+initializeDetailsPage();
