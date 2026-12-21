@@ -1,4 +1,5 @@
-
+import { supabase } from "./supabaseClient.js";
+import { requireAuth, watchAuthChanges } from "./auth.js";
 import { loadMenu } from "./api.js";
 
 import { calcTotal, formatPrice } from "./utils.js";
@@ -389,9 +390,29 @@ confirmOrderButton.addEventListener("click", () => {
     pendingOrder = null;
     closeModal();
 });
-// Load saved orders when page opens
-displayOrders(ordersList);
+async function initializeApp() {
+    const session = await requireAuth();
 
+    if (!session) return;
 
-// Start loading the menu
-startMenu();
+    watchAuthChanges();
+
+    displayOrders(ordersList);
+    startMenu();
+}
+
+initializeApp();
+const logoutButton = document.getElementById("logout-button");
+
+logoutButton.addEventListener("click", async () => {
+    logoutButton.disabled = true;
+    logoutButton.textContent = "Logging out...";
+
+    const { error } = await supabase.auth.signOut();
+
+    if (error) {
+        console.error("Logout error:", error);
+        logoutButton.disabled = false;
+        logoutButton.textContent = "Logout";
+    }
+});

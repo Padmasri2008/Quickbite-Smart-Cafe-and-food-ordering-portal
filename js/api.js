@@ -1,18 +1,16 @@
+import { supabase } from "./supabaseClient.js";
 
 export async function loadMenu() {
-    try {
-        const response = await fetch("./menu.json");
+    const { data, error } = await supabase
+        .from("items")
+        .select("id, name, price, is_available, is_archived")
+        .eq("is_archived", false)
+        .eq("is_available", true);
 
-        if (!response.ok) {
-            throw new Error("Failed to load menu");
-        }
-
-        const menuItems = await response.json();
-
-        return menuItems;
-
-    } catch (error) {
+    if (error) {
         console.error("Menu loading error:", error);
         throw error;
     }
+
+    return data;
 }
