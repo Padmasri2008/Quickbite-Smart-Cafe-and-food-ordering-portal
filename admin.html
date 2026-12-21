@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickBite | Admin Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script type="module" src="js/admin.js"></script>
+</head>
+
+<body>
+    <header>
+        <nav class="navbar">
+            <h2 class="logo">QuickBite<span>.</span> Admin</h2>
+            <a href="index.html" class="main-btn">Back to Menu</a>
+            <button id="admin-logout" type="button">Logout</button>
+        </nav>
+    </header>
+
+    <main class="section">
+        <h1>Admin Dashboard</h1>
+        <p>Manage your cafe menu items.</p>
+
+        <input
+            type="text"
+            id="admin-search"
+            placeholder="Search menu items..."
+        >
+
+        <select id="status-filter">
+            <option value="all">All Items</option>
+            <option value="available">Available</option>
+            <option value="unavailable">Unavailable</option>
+            <option value="archived">Archived</option>
+        </select>
+
+        <div id="admin-message" role="status"></div>
+
+        <div id="admin-items">
+            <p>Loading items...</p>
+        </div>
+
+        <div id="pagination">
+            <button id="previous-page" type="button">Previous</button>
+            <span id="page-number">Page 1</span>
+            <button id="next-page" type="button">Next</button>
+        </div>
+
+        <button id="export-csv" type="button">Export CSV</button>
+    </main>
+</body>
+</html>

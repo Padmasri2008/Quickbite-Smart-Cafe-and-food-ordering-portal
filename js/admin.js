@@ -1,0 +1,302 @@
+import { supabase } from "./supabaseClient.js";
+import { requireAdmin, watchAuthChanges } from "./auth.js";
+// Admin dashboard elements
+const adminItemsContainer = document.getElementById("admin-items");
+const adminMessage = document.getElementById("admin-message");
+
+let adminItems = [];
+const statusFilter = document.getElementById("status-filter");
+
+let currentPage = 0;
+const pageSize = 5;
+let totalCount = 0;
+const searchInput = document.getElementById("admin-search");
+
+let searchTimer;
+
+searchInput.addEventListener("input", () => {
+    clearTimeout(searchTimer);
+
+    searchTimer = setTimeout(() => {
+        currentPage = 0;
+        loadAdminItems();
+    }, 300);
+});
+// Filter items by status
+statusFilter.addEventListener("change", () => {
+    currentPage = 0;
+    loadAdminItems();
+});
+// Load all menu items from Supabase
+async function loadAdminItems() {
+
+    adminItemsContainer.textContent = "Loading items...";
+
+    let query = supabase
+        .from("items")
+        .select("id, name, price, is_available, is_archived", {
+            count: "exact"
+        });
+
+    // Search
+    const searchText = searchInput.value.trim();
+
+    if (searchText) {
+        query = query.ilike("name", `%${searchText}%`);
+    }
+
+    // Status filter
+    const selectedStatus = statusFilter.value;
+
+    if (selectedStatus === "available") {
+        query = query
+            .eq("is_available", true)
+            .eq("is_archived", false);
+    }
+
+    if (selectedStatus === "unavailable") {
+        query = query
+            .eq("is_available", false)
+            .eq("is_archived", false);
+    }
+
+    if (selectedStatus === "archived") {
+        query = query.eq("is_archived", true);
+    }
+
+    // Pagination
+    const start = currentPage * pageSize;
+    const end = start + pageSize - 1;
+
+    const { data, error, count } = await query
+        .order("id", { ascending: true })
+        .range(start, end);
+
+    if (error) {
+        console.error("Admin menu loading error:", error);
+        adminMessage.textContent = "Unable to load menu items.";
+        return;
+    }
+
+    adminItems = data;
+    totalCount = count || 0;
+
+    displayAdminItems();
+
+    // Update pagination display
+    document.getElementById("page-number").textContent =
+        `Page ${currentPage + 1} of ${Math.max(1, Math.ceil(totalCount / pageSize))}`;
+
+    document.getElementById("previous-page").disabled =
+        currentPage === 0;
+
+    document.getElementById("next-page").disabled =
+        start + pageSize >= totalCount;
+}
+
+// Display menu items
+function displayAdminItems() {
+
+    adminItemsContainer.replaceChildren();
+
+    if (adminItems.length === 0) {
+        adminItemsContainer.textContent = "No menu items found.";
+        return;
+    }
+
+    adminItems.forEach(item => {
+
+        const card = document.createElement("article");
+        card.className = "menu-card";
+
+        const heading = document.createElement("h3");
+        heading.textContent = item.name;
+
+        const price = document.createElement("p");
+        price.textContent = `₹${item.price}`;
+
+        const status = document.createElement("p");
+        status.textContent = item.is_archived
+            ? "Archived"
+            : item.is_available
+                ? "Available"
+                : "Unavailable";
+        const archiveButton = document.createElement("button");
+
+archiveButton.textContent = "Archive";
+archiveButton.dataset.action = "archive";
+archiveButton.dataset.id = item.id;
+
+if (item.is_archived) {
+    archiveButton.disabled = true;
+}
+        const availabilityButton = document.createElement("button");
+
+availabilityButton.textContent = item.is_available
+    ? "Mark Unavailable"
+    : "Mark Available";
+
+availabilityButton.dataset.action = "toggle-availability";
+availabilityButton.dataset.id = item.id;
+
+card.append(
+    heading,
+    price,
+    status,
+    availabilityButton,
+    archiveButton
+);
+        adminItemsContainer.appendChild(card);
+    });
+}
+// Check admin access
+async function initializeAdmin() {
+    const isAdmin = await requireAdmin();
+
+    if (!isAdmin) return;
+
+    watchAuthChanges();
+
+    console.log("Admin dashboard access granted.");
+
+    await loadAdminItems();
+}
+// Export menu items as CSV
+document.getElementById("export-csv")
+    .addEventListener("click", async () => {
+
+        const { data, error } = await supabase
+            .from("items")
+            .select("id, name, price, is_available, is_archived")
+            .order("id", { ascending: true });
+
+        if (error) {
+            adminMessage.textContent = "CSV export failed.";
+            console.error(error);
+            return;
+        }
+
+        const headers = [
+            "ID",
+            "Name",
+            "Price",
+            "Available",
+            "Archived"
+        ];
+
+        const rows = data.map(item => [
+            item.id,
+            item.name,
+            item.price,
+            item.is_available,
+            item.is_archived
+        ]);
+
+        const csv = [headers, ...rows]
+            .map(row => row.map(value =>
+                `"${String(value).replace(/"/g, '""')}"`
+            ).join(","))
+            .join("\n");
+
+        const blob = new Blob([csv], {
+            type: "text/csv;charset=utf-8;"
+        });
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "quickbite-menu.csv";
+        link.click();
+
+        URL.revokeObjectURL(url);
+
+        adminMessage.textContent = "CSV downloaded successfully.";
+    });
+
+initializeAdmin();
+// Handle availability changes
+adminItemsContainer.addEventListener("click", async (event) => {
+
+    const button = event.target.closest("button");
+
+    if (!button) return;
+
+const action = button.dataset.action;
+
+if (action === "archive") {
+
+    const itemId = Number(button.dataset.id);
+
+    button.disabled = true;
+
+    const { error } = await supabase
+        .from("items")
+        .update({ is_archived: true })
+        .eq("id", itemId);
+
+    if (error) {
+        console.error("Archive error:", error);
+        adminMessage.textContent = "Unable to archive item.";
+        button.disabled = false;
+        return;
+    }
+
+    adminMessage.textContent = "Item archived successfully.";
+    await loadAdminItems();
+    return;
+}
+
+if (action !== "toggle-availability") return;
+
+    const itemId = Number(button.dataset.id);
+
+    const item = adminItems.find(item => item.id === itemId);
+
+    if (!item) return;
+
+    button.disabled = true;
+
+    const { error } = await supabase
+        .from("items")
+        .update({
+            is_available: !item.is_available
+        })
+        .eq("id", itemId);
+
+    if (error) {
+        console.error("Availability update error:", error);
+        adminMessage.textContent = "Unable to update availability.";
+        button.disabled = false;
+        return;
+    }
+
+    adminMessage.textContent = "Availability updated successfully.";
+
+    await loadAdminItems();
+});
+// Previous page
+document.getElementById("previous-page")
+    .addEventListener("click", () => {
+
+        if (currentPage > 0) {
+            currentPage--;
+            loadAdminItems();
+        }
+    });
+
+// Next page
+document.getElementById("next-page")
+    .addEventListener("click", () => {
+
+        if ((currentPage + 1) * pageSize < totalCount) {
+            currentPage++;
+            loadAdminItems();
+        }
+    });
+// Admin logout
+const logoutButton = document.getElementById("admin-logout");
+
+logoutButton.addEventListener("click", async () => {
+    await supabase.auth.signOut();
+});
