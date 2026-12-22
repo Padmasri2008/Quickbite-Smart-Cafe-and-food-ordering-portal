@@ -3,7 +3,7 @@ import { supabase } from "./supabaseClient.js";
 export async function loadMenu() {
     const { data, error } = await supabase
         .from("items")
-        .select("id, name, price, is_available, is_archived")
+        .select("id, name, price, category, image, description, is_available, is_archived")
         .eq("is_archived", false)
         .eq("is_available", true);
 
