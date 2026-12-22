@@ -123,13 +123,15 @@ function displayAdminItems() {
                 : "Unavailable";
         const archiveButton = document.createElement("button");
 
-archiveButton.textContent = "Archive";
-archiveButton.dataset.action = "archive";
-archiveButton.dataset.id = item.id;
+archiveButton.textContent = item.is_archived
+    ? "Unarchive"
+    : "Archive";
 
-if (item.is_archived) {
-    archiveButton.disabled = true;
-}
+archiveButton.dataset.action = item.is_archived
+    ? "unarchive"
+    : "archive";
+
+archiveButton.dataset.id = item.id;
         const availabilityButton = document.createElement("button");
 
 availabilityButton.textContent = item.is_available
@@ -226,25 +228,29 @@ adminItemsContainer.addEventListener("click", async (event) => {
 
 const action = button.dataset.action;
 
-if (action === "archive") {
+if (action === "archive" || action === "unarchive") {
 
     const itemId = Number(button.dataset.id);
+    const shouldArchive = action === "archive";
 
     button.disabled = true;
 
     const { error } = await supabase
         .from("items")
-        .update({ is_archived: true })
+        .update({ is_archived: shouldArchive })
         .eq("id", itemId);
 
     if (error) {
-        console.error("Archive error:", error);
-        adminMessage.textContent = "Unable to archive item.";
+        console.error("Archive update error:", error);
+        adminMessage.textContent = "Unable to update archive status.";
         button.disabled = false;
         return;
     }
 
-    adminMessage.textContent = "Item archived successfully.";
+    adminMessage.textContent = shouldArchive
+        ? "Item archived successfully."
+        : "Item unarchived successfully.";
+
     await loadAdminItems();
     return;
 }
