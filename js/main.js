@@ -521,10 +521,11 @@ async function initializeApp() {
     watchAuthChanges();
 
     displayOrders(ordersList);
+    renderCart();
     startMenu();
 }
 
-initializeApp();
+
 
 initializeApp();
 const logoutButton = document.getElementById("logout-button");
