@@ -1,24 +1,201 @@
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>QuickBite | Admin Dashboard</title>
+
     <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        body {
+            background: #fff8f2;
+        }
+
+        .navbar {
+            padding: 15px 7%;
+            background: white;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .navbar .logo {
+            color: #e87532;
+            font-size: 25px;
+        }
+
+        .navbar #admin-logout {
+            background: #fff0e6;
+            color: #d96628;
+            border: 1px solid #f1c5a9;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .section {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 30px;
+        }
+
+        .section h1 {
+            color: #292929;
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        .section > p {
+            color: #777;
+            margin-bottom: 25px;
+        }
+
+        #admin-search,
+        #status-filter {
+            padding: 12px 15px;
+            border: 1px solid #e5d8ce;
+            border-radius: 8px;
+            background: white;
+            font-size: 14px;
+            margin: 5px 8px 18px 0;
+        }
+
+        #admin-search {
+            width: 280px;
+            max-width: 100%;
+        }
+
+        #admin-search:focus,
+        #status-filter:focus {
+            outline: none;
+            border-color: #e87532;
+        }
+
+        #admin-items > * {
+            background: white;
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 13px;
+            box-shadow: 0 3px 12px rgba(80,45,20,0.06);
+            border: 1px solid #f3eae3;
+        }
+
+        #admin-items h3,
+        #admin-items h4 {
+            color: #df7135;
+        }
+
+        #admin-items button {
+            border: none;
+            padding: 9px 14px;
+            border-radius: 7px;
+            background: #e87532;
+            color: white;
+            cursor: pointer;
+            margin: 4px;
+        }
+
+        #admin-items button:hover {
+            background: #c95e22;
+        }
+
+        #pagination {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        #pagination button,
+        #export-csv {
+            background: #e87532;
+            color: white;
+            border: none;
+            padding: 11px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        #pagination button:hover,
+        #export-csv:hover {
+            background: #c95e22;
+        }
+
+        #page-number {
+            color: #555;
+            font-weight: 600;
+        }
+
+        #export-csv {
+            display: block;
+            margin: 15px auto;
+        }
+
+        #admin-message {
+            margin: 10px 0;
+            color: #555;
+        }
+
+        @media (max-width: 600px) {
+            .navbar {
+                padding: 12px 4%;
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+
+            .navbar .logo {
+                font-size: 20px;
+            }
+
+            .section {
+                padding: 18px;
+                margin: 15px auto;
+            }
+
+            #admin-search {
+                width: 100%;
+            }
+
+            #status-filter {
+                width: 100%;
+            }
+        }
+    </style>
+
     <script type="module" src="js/admin.js"></script>
 </head>
 
 <body>
+
     <header>
         <nav class="navbar">
-            <h2 class="logo">QuickBite<span>.</span> Admin</h2>
-            <a href="index.html" class="main-btn">Back to Menu</a>
-            <button id="admin-logout" type="button">Logout</button>
+
+            <h2 class="logo">
+                QuickBite<span>.</span> Admin
+            </h2>
+
+            <a href="index.html" class="main-btn">
+                Back to Menu
+            </a>
+
+            <button id="admin-logout" type="button">
+                Logout
+            </button>
+
         </nav>
     </header>
 
     <main class="section">
+
         <h1>Admin Dashboard</h1>
+
         <p>Manage your cafe menu items.</p>
 
         <input
@@ -41,12 +218,24 @@
         </div>
 
         <div id="pagination">
-            <button id="previous-page" type="button">Previous</button>
+
+            <button id="previous-page" type="button">
+                ← Previous
+            </button>
+
             <span id="page-number">Page 1</span>
-            <button id="next-page" type="button">Next</button>
+
+            <button id="next-page" type="button">
+                Next →
+            </button>
+
         </div>
 
-        <button id="export-csv" type="button">Export CSV</button>
+        <button id="export-csv" type="button">
+            ↓ Download Orders Report
+        </button>
+
     </main>
+
 </body>
 </html>
