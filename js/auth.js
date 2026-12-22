@@ -54,11 +54,25 @@ authForm.addEventListener("submit", async (event) => {
         }
 
         if (isLogin) {
-            window.location.href = "index.html";
-        } else {
-            message.textContent =
-                "Sign-up successful! Check your email for verification.";
-        }
+    const { data: roleData, error: roleError } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", result.data.user.id)
+        .maybeSingle();
+
+    if (roleError) {
+        throw roleError;
+    }
+
+    if (roleData && roleData.role === "admin") {
+        window.location.href = "admin.html";
+    } else {
+        window.location.href = "index.html";
+    }
+} else {
+    message.textContent =
+        "Sign-up successful! Check your email for verification.";
+}
 
     } catch (error) {
         message.textContent = error.message;
