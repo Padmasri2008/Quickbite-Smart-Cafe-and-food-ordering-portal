@@ -116,38 +116,46 @@ function displayAdminItems() {
         price.textContent = `₹${item.price}`;
 
         const status = document.createElement("p");
-        status.textContent = item.is_archived
-            ? "Archived"
-            : item.is_available
-                ? "Available"
-                : "Unavailable";
+
+        if (item.is_archived === true) {
+            status.textContent = "Archived";
+        } else if (item.is_available === true) {
+            status.textContent = "Available";
+        } else {
+            status.textContent = "Unavailable";
+        }
+
+        // Archive / Unarchive button
         const archiveButton = document.createElement("button");
 
-archiveButton.textContent = item.is_archived
-    ? "Unarchive"
-    : "Archive";
+        if (item.is_archived === true) {
+            archiveButton.textContent = "Unarchive";
+            archiveButton.dataset.action = "unarchive";
+        } else {
+            archiveButton.textContent = "Archive";
+            archiveButton.dataset.action = "archive";
+        }
 
-archiveButton.dataset.action = item.is_archived
-    ? "unarchive"
-    : "archive";
+        archiveButton.dataset.id = item.id;
 
-archiveButton.dataset.id = item.id;
+        // Availability button
         const availabilityButton = document.createElement("button");
 
-availabilityButton.textContent = item.is_available
-    ? "Mark Unavailable"
-    : "Mark Available";
+        availabilityButton.textContent = item.is_available
+            ? "Mark Unavailable"
+            : "Mark Available";
 
-availabilityButton.dataset.action = "toggle-availability";
-availabilityButton.dataset.id = item.id;
+        availabilityButton.dataset.action = "toggle-availability";
+        availabilityButton.dataset.id = item.id;
 
-card.append(
-    heading,
-    price,
-    status,
-    availabilityButton,
-    archiveButton
-);
+        card.append(
+            heading,
+            price,
+            status,
+            availabilityButton,
+            archiveButton
+        );
+
         adminItemsContainer.appendChild(card);
     });
 }
